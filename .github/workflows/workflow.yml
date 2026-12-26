@@ -1,14 +1,8 @@
 name: Build Wheels
 
+# Wheels are only built for a release. tests.yml covers pull requests and master.
+# Run this workflow by hand to check the wheels before publishing a release.
 on:
-  push:
-    branches: [ master ]
-  pull_request:
-    paths:
-      - "src/**"
-      - "CMakeLists.txt"
-      - "pyproject.toml"
-      - ".github/workflows/workflow.yml"
   release:
     types: [published]
   workflow_dispatch:
@@ -75,8 +69,8 @@ jobs: # <--- CRITICAL: All jobs must be under this key
   publish:
     needs: [build_wheels, build_sdist]
     runs-on: ubuntu-latest
-    # Publish only when a release is published. Push and manual runs build
-    # and test the wheels without uploading them, so they work as a dry run.
+    # Publish only when a release is published. Manual runs build and
+    # test the wheels without uploading them, so they work as a dry run.
     if: github.event_name == 'release' && github.event.action == 'published'
     steps:
       - name: Download all artifacts
